@@ -1,4 +1,6 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { clean } from './search.js';
+import { connect } from './spotify.mjs';
 
 const MIN_SONGS = 25;
 
@@ -42,4 +44,37 @@ export async function publishVibe(vibe, api, { playlists, cache }, save) {
   playlists[vibe.id].songs = uris.size;
   save();
   return result;
+}
+
+async function main() {
+  const file = name => new URL(name, import.meta.url);
+  if (existsSync(file('.env'))) process.loadEnvFile(file('.env'));
+  const clientId = process.env.SPOTIFY_CLIENT_ID;
+  if (!clientId) {
+    throw new Error('No Spotify client ID yet. Make a file named .env in this folder with one line:\nSPOTIFY_CLIENT_ID=your-client-id');
+  }
+
+  // A damaged file must stop the run: treating it as empty would create every playlist a second time.
+  const read = name => existsSync(file(name)) ? JSON.parse(readFileSync(file(name), 'utf8')) : {};
+  const state = { playlists: read('playlists.json'), cache: read('.song-cache.json') };
+  const save = () => {
+    writeFileSync(file('playlists.json'), JSON.stringify(state.playlists, null, 2));
+    writeFileSync(file('.song-cache.json'), JSON.stringify(state.cache));
+  };
+
+  const api = connect(clientId);
+  const missing = [];
+  for (const vibe of JSON.parse(readFileSync(file('vibes.json'), 'utf8'))) {
+    const result = await publishVibe(vibe, api, state, save);
+    console.log(`${vibe.vibe}: ${result.found} of ${vibe.songs.length}` + (result.skipped ? ` (not published, needs ${MIN_SONGS})` : ''));
+    missing.push(...result.missing.map(song => `  ${vibe.vibe}: ${song.join(' - ')}`));
+  }
+  if (missing.length) console.log(['', 'Not found on Spotify:', ...missing].join('\n'));
+}
+
+if (import.meta.main) {
+  main().catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
 }
