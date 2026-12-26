@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { allVibes, VIEWS } from '../look.js';
 import { SCENES } from '../scenes.js';
+import { clean, searchVibes } from '../search.js';
 
 const read = async f => JSON.parse(await readFile(new URL('../' + f, import.meta.url), 'utf8'));
 const made = await read('vibes.json'), playlists = await read('playlists.json');
@@ -33,4 +34,42 @@ test('every special view belongs to a real vibe and a painted scene', () => {
     assert.ok(made.some(m => m.id === id), id);
     assert.ok(SCENES[view.scene], view.scene);
   }
+});
+
+test('every vibe can be found by more than its name', () => {
+  for (const v of shown) {
+    assert.ok(v.words.length >= 5, `${v.vibe} has ${v.words.length} words`);
+    assert.equal(new Set(v.words.map(clean)).size, v.words.length, `${v.vibe} repeats a word`);
+  }
+});
+
+const TOP3 = {
+  'happy': 'Pure Joy', "can't sleep": 'Falling Asleep', 'hyped up': 'Gym', 'stormy': 'Thunderstorm', 'christmas': 'First Snow',
+  'missing my ex': 'Heartbreak', 'cleaning the house': 'Pure Joy', 'summer vacation': 'Heatwave', 'doing homework': 'Late Study',
+  'party with friends': 'Last Song of the Party', 'sad': 'Quiet Sadness', 'something relaxing': 'Calm', 'thinking about my crush': 'In Love',
+  'running': 'Gym', 'coffee shop': 'Small Café', 'old memories': 'Nostalgic', 'dark and scary': 'Thunderstorm', 'techno': 'Rave Years',
+  'cowboy': 'Western Showdown', 'secret agent': 'Spy in Vienna',
+  'i miss how things used to be': 'Nostalgic', 'everything is annoying me today': 'Angry', 'about to do something illegal': 'Heist',
+  'music for a boxing match': 'Gym', 'staring at the ceiling': 'Falling Asleep', "grandma's house": 'Nostalgic', 'playing minecraft': 'Early Internet',
+  'on a plane': 'Long Train Ride', 'she said yes': 'In Love', 'feeling like the main character': 'Getting Ready to Go Out', 'need to concentrate': 'Late Study',
+  'barbecue with family': 'Heatwave', 'old school hip hop': '90s Bedroom', 'i want to disappear': 'Lonely in a Crowd',
+  'my dog died': 'Quiet Sadness', 'bored at home': 'Calm', 'playing chess': 'Late Study', 'ghost story': 'Thunderstorm', 'painting my room': 'Calm',
+  'being chased': 'Heist', 'cuddling': 'In Love', 'knights and dragons': 'Village Festival',
+};
+for (const [query, vibe] of Object.entries(TOP3)) test(`"${query}" finds ${vibe}`, () => {
+  assert.ok(searchVibes(query, shown).some(v => v.vibe === vibe), searchVibes(query, shown).map(v => v.vibe).join(', ') || 'nothing');
+});
+
+const FIRST = {
+  'rainy evening': 'Rainy Window', 'driving at 2am': 'Night Drive', 'walking to school': 'Morning Walk To School',
+  'epic boss battle': 'Boss Fight', 'a sad robot': 'End Credits of a Sad Robot Film', 'neon highway': 'Night Drive',
+  'cozy blanket': 'Rainy Window', 'waiting for the bus': 'Morning Walk To School', 'gaming': 'Boss Fight',
+};
+for (const [query, vibe] of Object.entries(FIRST)) test(`"${query}" puts ${vibe} first`, () => {
+  assert.equal(searchVibes(query, shown)[0]?.vibe, vibe);
+});
+
+test('filler words match nothing', () => {
+  for (const q of ['this is it', 'something for me', 'music with a feeling', 'i want songs that feel like this'])
+    assert.deepEqual(searchVibes(q, shown).map(v => v.vibe), [], q);
 });

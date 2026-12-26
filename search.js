@@ -1,4 +1,5 @@
-const SKIP = new Set(['the', 'a', 'an', 'of', 'in', 'at', 'to', 'and', 'my']);
+const SKIP = new Set(('the a an of in at to and my i me you we it its is am are was be been do does have has had this that these with for from on so '
+  + 'but or if just really very some something thing things how what when where like want need feel feels feeling music song songs playlist vibe vibes').split(' '));
 
 export const clean = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
