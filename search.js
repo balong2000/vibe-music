@@ -1,9 +1,9 @@
-const SKIP = new Set(['the', 'a', 'an', 'of', 'in', 'at', 'to', 'and', 'my', 'az', 'egy', 'es']);
+const SKIP = new Set(['the', 'a', 'an', 'of', 'in', 'at', 'to', 'and', 'my']);
 
 export const clean = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-// Catches endings such as "balatoni" for "balaton"; short words need a close length so "tea" misses "teacher".
+// Catches endings such as "stormy" for "storm"; short words need a close length so "tea" misses "teacher".
 function startAlike(a, b) {
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   return long.startsWith(short) && (short.length >= 4 || (short.length === 3 && long.length <= 5));

@@ -4,7 +4,7 @@
     "vibe": "Night Drive",
     "category": "Moment",
     "about": "Empty roads, neon on the windscreen, a bit sad but still hopeful.",
-    "words": ["2am", "driving", "car", "highway", "neon", "city lights", "road at night", "late night", "synthwave", "sad but hopeful", "éjszaka", "éjszakai vezetés", "autó", "autózás", "autópálya", "kocsi", "városi fények"],
+    "words": ["2am", "driving", "car", "highway", "neon", "city lights", "road at night", "late night", "synthwave", "sad but hopeful", "midnight", "motorway", "headlights", "empty roads", "cruising", "alone at night", "streetlights", "long drive"],
     "songs": [
       ["Kavinsky", "Nightcall"],
       ["College", "A Real Hero"],
@@ -53,7 +53,7 @@
     "vibe": "Rainy Window",
     "category": "Weather",
     "about": "Grey sky, warm tea, nowhere to be. Soft songs for watching the rain.",
-    "words": ["rain", "rainy", "raining", "cosy", "cozy", "tea", "grey sky", "blanket", "soft", "melancholy", "eső", "esős", "esős este", "esik", "borongós", "szürke ég", "takaró", "kuckó"],
+    "words": ["rain", "rainy", "raining", "rainy evening", "cosy", "cozy", "tea", "grey sky", "blanket", "soft", "melancholy", "drizzle", "gloomy", "puddles", "staying in", "reading", "wet streets", "quiet afternoon"],
     "songs": [
       ["Radiohead", "Daydreaming"],
       ["Nick Drake", "River Man"],
@@ -102,7 +102,7 @@
     "vibe": "Morning Walk To School",
     "category": "Moment",
     "about": "Headphones in, still half asleep, and somehow the day feels good already.",
-    "words": ["morning", "walk", "walking", "school", "headphones", "sunny", "upbeat", "good mood", "waking up", "bus stop", "reggel", "séta", "iskola", "suli", "fülhallgató", "napsütés", "jókedv", "ébredés"],
+    "words": ["morning", "walk", "walking", "school", "headphones", "sunny", "upbeat", "good mood", "waking up", "bus stop", "sunrise", "fresh air", "first day", "commute", "backpack", "bright", "feel good", "monday"],
     "songs": [
       ["Electric Light Orchestra", "Mr. Blue Sky"],
       ["Tame Impala", "The Less I Know the Better"],
@@ -151,7 +151,7 @@
     "vibe": "Boss Fight",
     "category": "Scene",
     "about": "The health bar just filled the whole screen. Loud, fast and angry.",
-    "words": ["boss", "fight", "battle", "gaming", "game", "epic", "adrenaline", "metal", "intense", "rage", "final level", "harc", "csata", "játék", "főellenség", "epikus", "adrenalin", "düh"],
+    "words": ["boss", "fight", "battle", "gaming", "game", "epic", "adrenaline", "metal", "intense", "rage", "final level", "angry", "villain", "war", "heavy", "pumped up", "monster", "showdown"],
     "songs": [
       ["Mick Gordon", "BFG Division"],
       ["Mick Gordon", "Rip & Tear"],
@@ -200,7 +200,7 @@
     "vibe": "End Credits of a Sad Robot Film",
     "category": "Scene",
     "about": "The last machine powers down, the stars stay on, and nobody leaves their seat.",
-    "words": ["robot", "sad robot", "sci-fi", "android", "lonely machine", "space", "stars", "future", "end credits", "movie ending", "bittersweet", "szomorú robot", "stáblista", "film vége", "űr", "csillagok", "jövő", "magányos gép"],
+    "words": ["robot", "sad robot", "sci-fi", "android", "lonely machine", "space", "stars", "future", "end credits", "movie ending", "bittersweet", "planet", "galaxy", "alone in space", "astronaut", "cinematic", "goodbye", "lonely"],
     "songs": [
       ["Grandaddy", "Jed the Humanoid"],
       ["The Flaming Lips", "One More Robot / Sympathy 3000-21"],

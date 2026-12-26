@@ -17,12 +17,12 @@ test('clean keeps other alphabets', () => {
 });
 
 for (const [query, first] of [
-  ['esős este', 'rainy-window'],
-  ['eso', 'rainy-window'],
+  ['rainy evening', 'rainy-window'],
+  ['RAIN!', 'rainy-window'],
   ['driving home at 2am', 'night-drive'],
-  ['szomorú robot', 'sad-robot-credits'],
-  ['éjszakai autózás', 'night-drive'],
-  ['reggeli séta', 'morning-walk-to-school'],
+  ['a sad robot', 'sad-robot-credits'],
+  ['cruising past streetlights', 'night-drive'],
+  ['walking to school', 'morning-walk-to-school'],
   ['epic boss battle', 'boss-fight'],
 ]) test('finds: ' + query, () => assert.equal(ids(query)[0], first));
 
@@ -32,8 +32,8 @@ for (const query of ['the a of', '', '   ', '!!!', 'qwxzv']) {
 
 const v = (id, vibe, ...words) => ({ id, vibe, words });
 
-test('a Hungarian ending still finds the word', () => {
-  assert.deepEqual(ids('balatoni', [v('x', 'Lake', 'balaton'), v('y', 'Hill', 'hegy')]), ['x']);
+test('a longer form still finds the word', () => {
+  assert.deepEqual(ids('stormy', [v('x', 'Weather', 'storm'), v('y', 'Hill', 'green')]), ['x']);
 });
 
 test('a short word does not match a much longer one', () => {
