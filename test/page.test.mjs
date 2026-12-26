@@ -18,7 +18,8 @@ test('every font a view uses is shipped with the page', async () => {
 });
 
 test('nothing needs a browser newer than early 2023', async () => {
-  const scenes = await readFile(new URL('../scenes.js', import.meta.url), 'utf8');
-  for (const [name, code] of [['index.html', page], ['scenes.js', scenes]])
+  for (const name of ['index.html', 'look.js', 'scenes.js', 'scenes-mood.js', 'search.js']) {
+    const code = await readFile(new URL('../' + name, import.meta.url), 'utf8');
     assert.deepEqual(code.match(/groupBy|toSorted|toReversed|toSpliced|roundRect/g), null, name);
+  }
 });

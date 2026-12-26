@@ -1,5 +1,7 @@
 // Every view is painted live by a fragment shader. The words the visitor types arrive as a texture
 // (red = sharp letters, green = soft glow), so each view can treat them as part of itself.
+import { MOOD } from './scenes-mood.js';
+
 const COMMON = `
 precision highp float;
 uniform vec2 R; uniform float T, K, S; uniform vec3 A; uniform sampler2D W;
@@ -7,7 +9,7 @@ uniform vec2 R; uniform float T, K, S; uniform vec3 A; uniform sampler2D W;
 #define TALL step(R.x, R.y * .8)
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+float ns(vec2 p){ vec2 i = floor(p), f = p - i; f = f*f*(3. - 2.*f);
   return mix(mix(h2(i), h2(i + vec2(1,0)), f.x), mix(h2(i + vec2(0,1)), h2(i + vec2(1,1)), f.x), f.y); }
 float fb(vec2 p){ float a = .5, v = 0.; for (int i = 0; i < 5; i++) { v += a * ns(p); p = p * 2.03 + 17.; a *= .5; } return v; }
 vec2 tx(vec2 s){ return texture2D(W, s).rg * K; }
@@ -27,6 +29,8 @@ void main(){
 }`;
 
 export const SCENES = {
+  ...MOOD,
+
   // Fogged glass: drops run down and clear it, and typed words are wiped into it with a finger.
   rain: `
 vec3 city(vec2 p, float b){
@@ -236,7 +240,7 @@ const VERTEX = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'
 export function painter(canvas, onBroken = () => {}) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const programs = {};
+  const programs = {}, later = gl.getExtension('KHR_parallel_shader_compile');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -253,24 +257,36 @@ export function painter(canvas, onBroken = () => {}) {
     for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, COMMON + SCENES[name]]]) {
       const s = gl.createShader(type);
       gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(p, s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(name, gl.getShaderInfoLog(s));
     }
     gl.bindAttribLocation(p, 0, 'a');
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) onBroken();
-    const at = n => gl.getUniformLocation(p, n);
-    return programs[name] = { p, R: at('R'), T: at('T'), K: at('K'), S: at('S'), A: at('A') };
+    return programs[name] = { p };
+  }
+  // Preparing a view takes the graphics card up to a second. Asking for anything else before it is done would freeze the page.
+  function ready(name) {
+    const u = program(name), { p } = u;
+    if (u.at) return true;
+    if (later && !gl.isContextLost() && !gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+      console.error(name, gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)));
+      onBroken();
+    }
+    u.at = Object.fromEntries([...'RTKSA'].map(n => [n, gl.getUniformLocation(p, n)]));
+    return true;
   }
   return {
     words: source => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source),
+    // Paints the view and returns true, or returns false while it is still being prepared.
     draw({ scene, seed, rgb }, time, withWords) {
-      const u = program(scene);
+      if (!ready(scene)) return false;
+      const { p, at } = program(scene);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(u.p);
-      gl.uniform2f(u.R, canvas.width, canvas.height);
-      gl.uniform1f(u.T, time); gl.uniform1f(u.K, withWords ? 1 : 0); gl.uniform1f(u.S, seed);
-      gl.uniform3f(u.A, ...rgb);
+      gl.useProgram(p);
+      gl.uniform2f(at.R, canvas.width, canvas.height);
+      gl.uniform1f(at.T, time); gl.uniform1f(at.K, withWords ? 1 : 0); gl.uniform1f(at.S, seed);
+      gl.uniform3f(at.A, ...rgb);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      return true;
     },
   };
 }

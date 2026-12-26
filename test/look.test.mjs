@@ -21,7 +21,8 @@ test('every finished vibe reaches the page with its own playlist, songs and cate
     assert.equal(v.url, playlists[m.id]?.url);
     assert.equal(v.count, playlists[m.id]?.songs);
     assert.equal(v.category, m.category);
-    assert.deepEqual(v.songs, m.songs);
+    assert.equal(v.about, m.about);
+    assert.deepEqual(v.songs, playlists[m.id] ? m.songs : []);
   }
 });
 
@@ -34,6 +35,17 @@ test('every special view belongs to a real vibe and a painted scene', () => {
     assert.ok(made.some(m => m.id === id), id);
     assert.ok(SCENES[view.scene], view.scene);
   }
+});
+
+test('every vibe with a song list has a view of its own', () => {
+  const scenes = made.map(m => VIEWS[m.id]?.scene);
+  assert.deepEqual(made.filter(m => !VIEWS[m.id]).map(m => m.vibe), []);
+  assert.equal(new Set(scenes).size, scenes.length);
+});
+
+test('starter search words are gone once a vibe has its full list', async () => {
+  const look = await readFile(new URL('../look.js', import.meta.url), 'utf8');
+  assert.deepEqual(made.filter(m => look.includes(`'${m.vibe}': '`)).map(m => m.vibe), []);
 });
 
 test('every vibe can be found by more than its name', () => {
@@ -82,4 +94,9 @@ test('a vibe whose playlist is missing or still empty is coming soon, not half s
     assert.equal(v.url, undefined, name);
     assert.deepEqual(v.songs, [], name);
   }
+});
+
+test('a shared "day" does not make two vibes alike', () => {
+  assert.ok(!searchVibes('a rough day', shown).some(v => v.vibe === 'Pure Joy'));
+  assert.ok(!searchVibes('best day ever', shown).some(v => v.vibe === 'Quiet Sadness'));
 });

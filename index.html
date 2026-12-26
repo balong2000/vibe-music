@@ -23,6 +23,7 @@ a{color:inherit}
 #top{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#141a26;display:flex;flex-direction:column;padding:max(22px,env(safe-area-inset-top,0px)) var(--gut) clamp(20px,3.4vh,40px)}
 #view,#fade{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fade{opacity:0;pointer-events:none}
+#fade.hold{opacity:1}
 #fade.go{animation:away 1.1s ease-out}
 @keyframes away{from{opacity:1}to{opacity:0}}
 #top>:not(canvas){position:relative}
@@ -170,12 +171,15 @@ function fit() {
 
 function show(vibe, others = []) {
   const same = vibe === now;
-  if (!same && paint && now.view && last) {
-    const f = $('fade');
-    f.width = view.width; f.height = view.height;
-    paint.draw(now.view, clock, true);
-    f.getContext('2d').drawImage(view, 0, 0);
-    f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  if (!same && paint && last) {
+    // Keep a picture of the old view, without its words, on top until the new one is ready (see frame).
+    ink.width = ink.width; paint.words(ink);
+    if (paint.draw(now.view, clock, true)) {
+      const f = $('fade');
+      f.width = view.width; f.height = view.height;
+      f.getContext('2d').drawImage(view, 0, 0);
+      f.className = 'hold';
+    }
   }
   now = vibe;
   document.documentElement.style.setProperty('--light', vibe.view.light);
@@ -185,7 +189,7 @@ function show(vibe, others = []) {
     const title = make('h1', { textContent: vibe.vibe ?? vibe.title, tabIndex: -1 });
     title.style.fontFamily = `"${vibe.view.font}", Gabarito, sans-serif`;
     if (vibe.view.font === 'Michroma') title.style.fontSize = 'clamp(24px,3.1vw,44px)';
-    if (vibe.view.scene === 'land') title.style.fontWeight = 800;
+    if (vibe.view.font === PLAIN_FONT) title.style.fontWeight = 800;
     const parts = [title];
     if (vibe.about) parts.push(make('p', { textContent: vibe.about }));
     if (vibe.url) parts.push(make('a', { className: 'play', href: vibe.url, target: '_blank', rel: 'noopener', textContent: 'Open in Spotify' }), make('span', { className: 'many', textContent: vibe.count + ' songs' }));
@@ -238,7 +242,11 @@ function frame(t, once) {
   const dt = Math.min(t - last, 100);
   if (!once) { if (last) clock += dt / 1000; last = t; count++; slow += dt > 45 ? 1 : 0;
     if (count === 90) { if (slow > 50 && quality > .7) { quality *= .8; fit(); } count = slow = 0; } }
-  paint.draw(now.view, clock, true);
+  const painted = paint.draw(now.view, clock, true), f = $('fade');
+  if (!paint) return;
+  top_.classList.toggle('flat', !painted);
+  if (!painted) { if (once) setTimeout(frame, 50, 0, true); }
+  else if (f.className === 'hold') { void f.offsetWidth; f.className = 'go'; }
 }
 
 // The building: one lit window per published vibe, dark ones for those still to come.
@@ -259,7 +267,7 @@ const smallPaint = paint && painter(small);
 function nextPane() {
   const job = panes.shift();
   if (!job) return;
-  smallPaint.draw(job[1].view, 31, false);
+  if (!smallPaint.draw(job[1].view, 31, false)) { panes.unshift(job); return setTimeout(nextPane, 30); }
   const pen = job[0].getContext('2d');
   pen.drawImage(small, 0, 0);
   furnish(pen, 300, 240, job[1].view.seed, job[1].view.rgb, !!job[1].url);

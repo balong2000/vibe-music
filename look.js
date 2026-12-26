@@ -1,10 +1,20 @@
-// How each vibe looks. The five published ones have their own view; the rest share a landscape in their colour.
+// How each vibe looks. Vibes with a song list have their own view; the rest share a landscape in their colour.
 export const VIEWS = {
   'night-drive': { scene: 'night', font: 'Tilt Neon', light: '#ff7fb6' },
   'rainy-window': { scene: 'rain', font: 'Gochi Hand', light: '#ffc98a' },
   'morning-walk-to-school': { scene: 'morning', font: 'Chango', light: '#ffe0a3' },
   'boss-fight': { scene: 'boss', font: 'New Rocker', light: '#ff8a3c' },
   'sad-robot-credits': { scene: 'robot', font: 'Michroma', light: '#a5efe2' },
+  'quiet-sadness': { scene: 'lake', font: 'Gochi Hand', light: '#ffc58a' },
+  'pure-joy': { scene: 'balloons', font: 'Chango', light: '#ffe27a' },
+  'heartbreak': { scene: 'shards', font: 'Tilt Neon', light: '#ff8fa3' },
+  'hopeful': { scene: 'dawn', font: 'Gabarito', light: '#ffe08f' },
+  'angry': { scene: 'scribble', font: 'New Rocker', light: '#ffcf3a' },
+  'dreamy': { scene: 'jelly', font: 'Tilt Neon', light: '#ecc6ff' },
+  'nostalgic': { scene: 'swing', font: 'Gochi Hand', light: '#ffcb86' },
+  'calm': { scene: 'sand', font: 'Michroma', light: '#c4ece4' },
+  'lonely-in-a-crowd': { scene: 'umbrellas', font: 'Gabarito', light: '#ffcf3f' },
+  'in-love': { scene: 'wheel', font: 'Chango', light: '#ffb3c4' },
 };
 export const PLAIN_FONT = 'Gabarito';
 
@@ -19,16 +29,6 @@ const ALL = {
 
 // Starter search words. When a vibe gets its playlist, its full list in vibes.json takes over: remove its line here.
 const WORDS = {
-  'Quiet Sadness': 'sad, feeling down, crying, lonely, tears, blue, depressed, numb, cry, empty, grief, rough day, hurt, died, funeral, loss',
-  'Pure Joy': 'happy, joyful, cheerful, good mood, dancing, cleaning, smiling, best day ever, celebrate, birthday, laughing, excited, great news',
-  'Heartbreak': 'breakup, broke up, my ex, dumped, missing you, crying, broken heart, moving on, heartbroken, cheated, lost her, lost him, single again, divorce, betrayed',
-  'Hopeful': 'hope, optimistic, new beginning, fresh start, better days, motivation, believe, things get better, recovery, graduation, starting over, positive',
-  'Angry': 'mad, furious, rage, pissed off, hate, annoyed, screaming, frustrated, annoying, irritated, argument, revenge, fed up, slam the door',
-  'Dreamy': 'dream, daydream, daydreaming, floating, clouds, hazy, shoegaze, soft, magical, fairy tale, drifting, surreal, zoned out',
-  'Nostalgic': 'nostalgia, memories, childhood, throwback, old times, growing up, remember, old photos, used to be, grandma, grandparents, the good old days, reunion, hometown, school days',
-  'Calm': 'relax, relaxing, chill, peaceful, quiet, meditation, slow, breathe, stress, yoga, spa, bath, unwind, anxious, anxiety, stressed, rest, bored, painting, drawing',
-  'Lonely in a Crowd': 'lonely, alone, crowd, party, invisible, left out, outsider, strangers, disappear, shy, nobody understands, awkward, left alone, isolated',
-  'In Love': 'love, crush, romantic, butterflies, date, valentine, girlfriend, boyfriend, said yes, engaged, wedding, anniversary, soulmate, holding hands, falling for, cuddling, cuddle, hugging',
   'Early Morning': 'dawn, sunrise, waking up, quiet morning, breakfast, first light, 5am, morning, pancakes, sunday morning, wake up, alarm, early',
   'Late Study': 'study, studying, homework, exam, exams, focus, library, concentration, lofi, concentrate, working, deadline, essay, coding, assignment, writing, chess, puzzle',
   'Gym': 'workout, training, running, lifting, hyped, pumped up, sweat, energy, cardio, boxing, exercise, jogging, push ups, muscle, sport, football',
