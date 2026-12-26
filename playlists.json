@@ -23,5 +23,55 @@
     "playlistId": "2VovKT5BeLxBdB01w6TErE",
     "url": "https://open.spotify.com/playlist/2VovKT5BeLxBdB01w6TErE",
     "songs": 40
+  },
+  "quiet-sadness": {
+    "playlistId": "6h1F5UnrMBgdIyfgYDmajm",
+    "url": "https://open.spotify.com/playlist/6h1F5UnrMBgdIyfgYDmajm",
+    "songs": 40
+  },
+  "pure-joy": {
+    "playlistId": "3US1SQpaUWSN3BGkkWEb5V",
+    "url": "https://open.spotify.com/playlist/3US1SQpaUWSN3BGkkWEb5V",
+    "songs": 41
+  },
+  "heartbreak": {
+    "playlistId": "2DebWtp6Sen70y6GeZ2mQV",
+    "url": "https://open.spotify.com/playlist/2DebWtp6Sen70y6GeZ2mQV",
+    "songs": 41
+  },
+  "hopeful": {
+    "playlistId": "3jnNrzMPXFn2WPHzN6f9H6",
+    "url": "https://open.spotify.com/playlist/3jnNrzMPXFn2WPHzN6f9H6",
+    "songs": 41
+  },
+  "angry": {
+    "playlistId": "79lQZIqrlwmAcdj3MH6Dre",
+    "url": "https://open.spotify.com/playlist/79lQZIqrlwmAcdj3MH6Dre",
+    "songs": 42
+  },
+  "dreamy": {
+    "playlistId": "0WXcIWJHHp9McRsBFOi990",
+    "url": "https://open.spotify.com/playlist/0WXcIWJHHp9McRsBFOi990",
+    "songs": 41
+  },
+  "nostalgic": {
+    "playlistId": "40zE54bbOd7oreWFAjAjiG",
+    "url": "https://open.spotify.com/playlist/40zE54bbOd7oreWFAjAjiG",
+    "songs": 40
+  },
+  "calm": {
+    "playlistId": "1SbooNce6QQqCESOTVNfyF",
+    "url": "https://open.spotify.com/playlist/1SbooNce6QQqCESOTVNfyF",
+    "songs": 40
+  },
+  "lonely-in-a-crowd": {
+    "playlistId": "7rYdflFiPq0z55fMYAC1kl",
+    "url": "https://open.spotify.com/playlist/7rYdflFiPq0z55fMYAC1kl",
+    "songs": 41
+  },
+  "in-love": {
+    "playlistId": "0r3nRSFd2kuxwyku6vG15n",
+    "url": "https://open.spotify.com/playlist/0r3nRSFd2kuxwyku6vG15n",
+    "songs": 40
   }
 }

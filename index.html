@@ -195,7 +195,7 @@ function show(vibe, others = []) {
     if (vibe.url) parts.push(make('a', { className: 'play', href: vibe.url, target: '_blank', rel: 'noopener', textContent: 'Open in Spotify' }), make('span', { className: 'many', textContent: vibe.count + ' songs' }));
     else if (vibe.vibe) parts.push(make('span', { className: 'soon', textContent: 'This playlist is coming soon.' }));
     $('main').replaceChildren(make('div', { className: 'in' }, ...parts));
-    $('peek').replaceChildren(...(vibe.songs.length ? [make('div', { className: 'in' }, make('ol', {}, ...vibe.songs.slice(0, 4).map(([artist, song]) => make('li', {}, make('b', { textContent: song }), make('span', { textContent: artist })))), make('div', { textContent: `and ${vibe.count - 4} more songs`, style: 'padding-top:7px;border-top:1px solid #ffffff38' }))] : []));
+    $('peek').replaceChildren(...(vibe.songs.length ? [make('div', { className: 'in' }, make('ol', {}, ...vibe.songs.slice(0, 4).map(([artist, song]) => make('li', {}, make('b', { textContent: song }), make('span', { textContent: artist })))), make('div', { textContent: `${vibe.count} songs in all`, style: 'padding-top:7px;border-top:1px solid #ffffff38' }))] : []));
   }
   $('peek').append(...near);
   writeWords();
