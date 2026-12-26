@@ -19,6 +19,10 @@ for (const [song, other] of [
   [['Beach House', 'Myth'], track('Myth (Live)', 'Beach House')],
   [['Beach House', 'Myth'], track('Myth - Live / 2012 Remaster', 'Beach House')],
   [['Beach House', 'Myth'], track('Myth - Remix', 'Beach House')],
+  [['Beach House', 'Myth'], track('Myth - Remix / Remastered 2012', 'Beach House')],
+  [['Beach House', 'Myth'], track('Myth (Demo) [2012 Remaster]', 'Beach House')],
+  [['Beach House', 'Myth'], track('Myth - Demo / 2012 Remaster', 'Beach House')],
+  [['Beach House', 'Myth'], track('Myth (Instrumental Remastered)', 'Beach House')],
   [['Beach House', 'Myth'], track('Myth', 'Tribute Band')],
   [['YOASOBI', '夜に駆ける'], track('群青', 'YOASOBI')],
 ]) test('rejects: ' + other.name + ' by ' + other.artists[0].name, () => assert.equal(pickTrack(song, [other]), null));

@@ -110,6 +110,12 @@ footer p{margin:22px 0 0;max-width:60ch}
   <div id="floors"></div>
   <footer><p>Pick a window or type a feeling. Every vibe opens as a playlist in Spotify.</p></footer>
 </main>
+<script>
+// If the page cannot start (old browser, missing file), say so instead of staying blank.
+for (const kind of ['error', 'unhandledrejection']) addEventListener(kind, () => {
+  if (!window.started) document.body.innerHTML = '<p id="oops">Couldn’t load the playlists. Refresh to try again.</p>';
+}, true);
+</script>
 <script type="module">
 import { searchVibes } from './search.js';
 import { painter, furnish } from './scenes.js';
@@ -122,14 +128,16 @@ const plain = (title, about, rgb, seed) => ({ title, about, songs: [], view: { s
 const EMPTY = plain('Look outside', 'Type a feeling and the view will change.', [.36, .55, .72], 4);
 const NOTHING = plain('Nothing out there', 'Nothing matched that. Try another word, or browse below.', [.47, .50, .56], 9);
 
-const q = $('q'), top_ = $('top'), view = $('view'), paint = painter(view), ink = document.createElement('canvas'), pen = ink.getContext('2d');
-if (!paint) top_.classList.add('flat');
+const q = $('q'), top_ = $('top'), view = $('view'), ink = document.createElement('canvas'), pen = ink.getContext('2d');
+// Without a working painter the typed words are shown as ordinary text.
+let paint;
+const usePainter = p => { paint = p; top_.classList.toggle('flat', !p); };
+const startPainter = () => usePainter(painter(view, () => usePainter(null)));
+startPainter();
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); usePainter(null); });
+view.addEventListener('webglcontextrestored', () => { startPainter(); fit(); if (still) frame(0, true); });
 
-const files = await Promise.all(['vibes.json', 'playlists.json'].map(f => fetch(f).then(r => r.ok ? r.json() : Promise.reject()))).catch(() => null);
-if (!files) {
-  document.body.replaceChildren(make('p', { id: 'oops', textContent: 'Couldn’t load the playlists. Refresh to try again.' }));
-  throw new Error('playlists did not load');
-}
+const files = await Promise.all(['vibes.json', 'playlists.json'].map(f => fetch(f).then(r => r.ok ? r.json() : Promise.reject(new Error(f + ' did not load')))));
 const vibes = allVibes(...files);
 let now = EMPTY, shown = '', touched = false, quality = 1, still = matchMedia('(prefers-reduced-motion:reduce)').matches, clock = 20, last = 0, onScreen = true;
 
@@ -174,7 +182,7 @@ function show(vibe, others = []) {
   const near = others.length ? [make('div', { id: 'near' }, 'Also close:', ...others.map(v => make('button', { type: 'button', textContent: v.vibe, onclick: () => choose(v) })))] : [];
   if (same) $('near')?.remove();
   else {
-    const title = make('h1', { textContent: vibe.vibe ?? vibe.title });
+    const title = make('h1', { textContent: vibe.vibe ?? vibe.title, tabIndex: -1 });
     title.style.fontFamily = `"${vibe.view.font}", Gabarito, sans-serif`;
     if (vibe.view.font === 'Michroma') title.style.fontSize = 'clamp(24px,3.1vw,44px)';
     if (vibe.view.scene === 'land') title.style.fontWeight = 800;
@@ -196,13 +204,18 @@ function search(text) {
   show(best ?? (shown ? NOTHING : EMPTY), others);
 }
 function take() { if (touched) return; touched = true; clearTimeout(demo); $('hit').setAttribute('aria-live', 'polite'); }
-function choose(v) { take(); q.value = shown = v.vibe; show(v); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }
+function choose(v) { take(); q.value = shown = v.vibe; show(v); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); $('main').querySelector('h1').focus({ preventScroll: true }); }
 
 q.addEventListener('focus', () => { if (!touched) { take(); search(''); } });
 q.addEventListener('input', () => { take(); search(q.value); });
 document.querySelector('form').addEventListener('submit', e => { e.preventDefault(); q.blur(); });
 $('tries').append(...EXAMPLES.map(t => make('button', { type: 'button', textContent: t, onclick: () => { take(); q.value = t; search(t); } })));
-$('still').addEventListener('click', () => { still = !still; label(); });
+$('still').addEventListener('click', () => {
+  still = !still; label();
+  if (touched) return;
+  clearTimeout(demo);
+  if (still) search(EXAMPLES[(turn - 1) % EXAMPLES.length]); else example();
+});
 const label = () => { $('still').textContent = still ? 'Play motion' : 'Pause motion'; $('still').setAttribute('aria-pressed', still); };
 label();
 
@@ -232,8 +245,8 @@ function frame(t, once) {
 $('count').textContent = `${vibes.filter(v => v.url).length} lights are on. ${vibes.filter(v => !v.url).length} more vibes are moving in.`;
 const panes = [];
 const lit = list => list.filter(v => v.url).length, byLight = (a, b) => !!b.url - !!a.url;
-for (const [name, unsorted] of [...Map.groupBy(vibes, v => v.category)].sort((a, b) => lit(b[1]) - lit(a[1]))) {
-  const list = unsorted.toSorted(byLight);
+const floors = [...new Set(vibes.map(v => v.category))].map(name => [name, vibes.filter(v => v.category === name).sort(byLight)]);
+for (const [name, list] of floors.sort((a, b) => lit(b[1]) - lit(a[1]))) {
   $('floors').append(make('section', { className: 'floor' }, make('h3', { textContent: name }), make('div', { className: 'row' }, ...list.map(v => {
     const pane = make('canvas', { width: 300, height: 240 }), w = make('button', { type: 'button', className: v.url ? 'w on' : 'w', onclick: () => choose(v) }, make('i', {}, pane), make('b', { textContent: v.vibe }), make('small', { textContent: v.url ? v.count + ' songs' : 'Coming soon' }));
     w.style.setProperty('--c', v.view.light + 'b0');
@@ -258,6 +271,7 @@ fit();
 new ResizeObserver(() => { fit(); if (still) frame(0, true); }).observe(top_);
 new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(top_);
 example();
+window.started = true;
 requestAnimationFrame(frame);
 if (smallPaint) setTimeout(nextPane, 400);
 </script>

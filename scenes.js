@@ -232,7 +232,8 @@ vec3 scene(vec2 p, vec2 s){
 
 const VERTEX = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
 
-export function painter(canvas) {
+// onBroken runs when a view cannot be painted, so the page can show plain text instead.
+export function painter(canvas, onBroken = () => {}) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const programs = {};
@@ -256,6 +257,7 @@ export function painter(canvas) {
     }
     gl.bindAttribLocation(p, 0, 'a');
     gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) onBroken();
     const at = n => gl.getUniformLocation(p, n);
     return programs[name] = { p, R: at('R'), T: at('T'), K: at('K'), S: at('S'), A: at('A') };
   }
@@ -313,7 +315,7 @@ export function furnish(pen, w, h, seed, rgb, lit) {
     const g = pen.createRadialGradient(x, sill - 46, 4, x, sill - 46, 95); g.addColorStop(0, '#ffc56fcc'); g.addColorStop(1, '#ffc56f00'); pen.fillStyle = g; pen.fillRect(x - 95, sill - 141, 190, 144);
     pen.fillStyle = '#ffe2ab'; pen.beginPath(); pen.moveTo(x - 13, sill - 62); pen.lineTo(x + 13, sill - 62); pen.lineTo(x + 24, sill - 32); pen.lineTo(x - 24, sill - 32); pen.fill(); pen.fillStyle = dark; pen.fillRect(x - 2, sill - 32, 4, 28); oval(x, sill - 2, 14, 4);
   } else if (thing === 4) { // bottle and a flower
-    pen.fillStyle = '#8fb8b0cc'; pen.beginPath(); pen.roundRect(x - 10, sill - 32, 20, 32, 5); pen.fill(); pen.fillRect(x - 4, sill - 43, 8, 13);
+    pen.fillStyle = '#8fb8b0cc'; pen.fillRect(x - 10, sill - 32, 20, 32); pen.fillRect(x - 4, sill - 43, 8, 13);
     pen.strokeStyle = '#4a7a4a'; pen.lineWidth = 2.5; pen.beginPath(); pen.moveTo(x, sill - 8); pen.quadraticCurveTo(x - 2, sill - 50, x + 7, sill - 72); pen.stroke();
     pen.fillStyle = '#f4d9d2'; for (let i = 0; i < 6; i++) oval(x + 7 + Math.cos(i * 1.05) * 8, sill - 74 + Math.sin(i * 1.05) * 8, 6, 4, i * 1.05); pen.fillStyle = '#e8a53a'; oval(x + 7, sill - 74, 4.5, 4.5);
   }

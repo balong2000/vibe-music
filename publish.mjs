@@ -4,11 +4,11 @@ import { connect } from './spotify.mjs';
 
 const MIN_SONGS = 25;
 
-// "(Live)" or "Remix" endings stay in place, so those versions never match.
+// "(Live)", "Remix" or "Demo" endings stay in place, even when remastered, so those versions never match.
 const plainTitle = name => {
   const title = name.replace(/ [(]((feat[.]?|with) [^)]*)[)]/i, '');
   const ending = title.match(/( - .*| [(][^)]*[)])$/)?.[0] ?? '';
-  return /remaster/i.test(ending) && !/live/i.test(ending) ? title.slice(0, -ending.length) : title;
+  return /remaster/i.test(ending) && !/live|remix|\bmix\b|demo|instrumental|acoustic/i.test(ending) ? title.slice(0, -ending.length) : title;
 };
 
 export function pickTrack([artist, title], tracks) {

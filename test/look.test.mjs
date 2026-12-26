@@ -70,6 +70,16 @@ for (const [query, vibe] of Object.entries(FIRST)) test(`"${query}" puts ${vibe}
 });
 
 test('filler words match nothing', () => {
-  for (const q of ['this is it', 'something for me', 'music with a feeling', 'i want songs that feel like this'])
+  for (const q of ['this is it', 'something for me', 'music with a feeling', 'i want songs that feel like this', 'there', 'they', 'is there', 'their', 'your'])
     assert.deepEqual(searchVibes(q, shown).map(v => v.vibe), [], q);
+});
+
+test('a vibe whose playlist is missing or still empty is coming soon, not half shown', () => {
+  const half = { ...playlists, 'boss-fight': { ...playlists['boss-fight'], songs: 0 } };
+  delete half['night-drive'];
+  for (const name of ['Boss Fight', 'Night Drive']) {
+    const v = allVibes(made, half).find(x => x.vibe === name);
+    assert.equal(v.url, undefined, name);
+    assert.deepEqual(v.songs, [], name);
+  }
 });

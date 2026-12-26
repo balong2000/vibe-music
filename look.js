@@ -77,9 +77,9 @@ const rgb = hex => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 export function allVibes(made, playlists) {
   let n = 0;
   return Object.entries(ALL).flatMap(([category, row]) => row.split('|').map(entry => {
-    const vibe = entry.slice(0, -7), hex = entry.slice(-6), full = made.find(m => m.vibe === vibe), list = full && playlists[full.id];
+    const vibe = entry.slice(0, -7), hex = entry.slice(-6), full = made.find(m => m.vibe === vibe), list = full && playlists[full.id], ready = list?.songs > 0;
     return {
-      vibe, category, words: full?.words ?? WORDS[vibe]?.split(', ') ?? [], about: full?.about ?? '', songs: full?.songs ?? [], url: list?.url, count: list?.songs,
+      vibe, category, words: full?.words ?? WORDS[vibe]?.split(', ') ?? [], about: full?.about ?? '', songs: ready ? full.songs : [], url: ready ? list.url : undefined, count: list?.songs,
       view: { scene: 'land', font: PLAIN_FONT, light: '#' + hex, ...VIEWS[full?.id], seed: ++n * 1.37, rgb: rgb(hex) },
     };
   }));

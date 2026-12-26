@@ -16,3 +16,9 @@ test('every font a view uses is shipped with the page', async () => {
   assert.deepEqual(faces.map(f => f[1]).sort(), [...used].sort());
   for (const [, name, file] of faces) assert.equal((await readFile(new URL('../' + file, import.meta.url))).toString('latin1', 0, 4), 'wOF2', name);
 });
+
+test('nothing needs a browser newer than early 2023', async () => {
+  const scenes = await readFile(new URL('../scenes.js', import.meta.url), 'utf8');
+  for (const [name, code] of [['index.html', page], ['scenes.js', scenes]])
+    assert.deepEqual(code.match(/groupBy|toSorted|toReversed|toSpliced|roundRect/g), null, name);
+});

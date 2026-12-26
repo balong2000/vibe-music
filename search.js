@@ -13,7 +13,7 @@ function startAlike(a, b) {
 function score(query, vibe) {
   const name = clean(vibe.vibe);
   const phrases = [name, ...vibe.words.map(clean)];
-  const words = phrases.join(' ').split(' ');
+  const words = phrases.join(' ').split(' ').filter(w => !SKIP.has(w));
   let points = 0;
   for (const phrase of phrases) {
     if (` ${query} `.includes(` ${phrase} `)) points += 10 + phrase.split(' ').length;
